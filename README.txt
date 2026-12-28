@@ -1,0 +1,66 @@
+LOWLIFE - A Bad Idea With Friends
+
+START
+  Unzip the whole folder first, and keep the files together.
+  Double-click LOWLIFE.exe. Nothing to install. It takes about 15 seconds to load.
+  Windows may say "Windows protected your PC" because the game isn't signed.
+  Click "More info", then "Run anyway".
+
+UPDATES
+  If the host has a newer version, joining them offers the update. Say yes and the
+  game downloads only what changed, restarts and joins again. Saves aren't touched.
+  Whoever has the newest version should host.
+
+PLAY WITH MATES (up to 4 players)
+  Host:  Main menu > Host a game. Your phone opens on the Mates tab with a join code.
+         If Windows Firewall asks, allow it.
+  Mate:  Main menu > Join a mate, then type the code.
+
+  Same Wi-Fi: the code shown works straight away.
+  Over the internet, one of these:
+    - Press "Get an internet code" on the Mates tab. It asks your router to open
+      one port for 4 hours. Not every router allows it.
+    - Both install the same free VPN (Tailscale, for example). Your mate types
+      the host's VPN address instead of the code.
+    - Forward UDP port 27742 to the host's PC. Your mate types your public IP.
+
+  Money, properties and story are shared. Each player keeps their own skills and
+  pockets. The host's PC holds the save.
+  There is no built-in voice chat. Use Discord. T opens text chat.
+
+CONTROLS
+  WASD move or drive     Shift sprint            Ctrl crouch
+  Space jump, ollie, handbrake, wriggle free
+  E interact, get in or out                      F pick up or put down (people too)
+  G hold to throw        Q skateboard on or off
+  Left mouse  punch, use, cast, kickflip         Right mouse  aim, shove-it
+  R offer, reload, repair                        X empty hands
+  1 to 6 or wheel  quick items                   Tab pockets
+  N phone    M map    B emotes    T chat    H horn    L headlights
+  R or wheel while driving  radio                 Hold H for as long as you like
+  E or Space in the water  climb out             E on a chair to sit, move to stand
+  F1 debug menu (host only, unless the host shares it)
+  C first or third person    F12 screenshot (saved to Pictures)    Esc menu
+
+NEW IN 1.2
+  The Golden Pelican is a tower. Drive in under the canopy and pay the valet, or
+  drive down to the car park yourself. The lift goes to the buffet, pool and gym,
+  bowling, high rollers, rooms to rent, a penthouse to buy, and the roof.
+  Sewers run under the whole city. Dot Grimes, near the pier, has lost the key.
+  Lavish Motors sells cars, boats and trailers. Paint, plates and upgrades too.
+  Eight islands, a reef, and ten gold pelicans hidden around them.
+  A shady warehouse near the docks sells seeds, workers and worse.
+  House upgrades, stations, a shipping yard, a new phone and a lot more city.
+
+SLOW PC?
+  Esc > Settings > Graphics quality. Low is much lighter on the graphics card.
+
+SAVES
+  Three slots, saved in  %APPDATA%\LOWLIFE
+
+CREDITS
+  Made with Godot Engine (MIT licence, godotengine.org).
+  People: MakeHuman and MPFB community assets (CC0).
+  Animation: Universal Animation Library by Quaternius (CC0).
+  Textures, sky and props: Poly Haven (CC0).
+  Everything in Port Maddox is made up, including what people sell there.

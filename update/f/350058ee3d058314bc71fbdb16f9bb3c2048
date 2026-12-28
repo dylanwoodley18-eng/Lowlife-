@@ -1,0 +1,30 @@
+shader_type spatial;
+render_mode cull_disabled, diffuse_burley, specular_disabled, shadows_disabled;
+// Camera-following lawn. Mask decides where it grows, players push it aside.
+uniform sampler2D mask : filter_linear, repeat_disable;
+uniform sampler2D hmap : filter_linear, repeat_disable;
+uniform float world = 1200.0; uniform float cell = 0.2; uniform float side = 60.0;
+uniform vec3 pushers[8];
+global uniform float wind;
+varying float tip; varying vec3 col; varying float keep;
+float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+void vertex(){
+	vec2 base=INSTANCE_CUSTOM.xy; vec2 cam=floor(CAMERA_POSITION_WORLD.xz/side)*side;
+	vec2 g=base+cam; vec2 dl=CAMERA_POSITION_WORLD.xz-g; g+=round(dl/side)*side;   // toroidal wrap
+	float r=h2(floor(g*7.0)); vec2 uv=g/world+0.5;
+	float m=textureLod(mask,uv,0.0).r; float d=length(g-CAMERA_POSITION_WORLD.xz);
+	float fade=1.0-smoothstep(side*0.30,side*0.5,d);
+	keep=step(0.35+r*0.4,m)*fade;
+	float hgt=(0.10+0.16*r*r+0.35*smoothstep(0.75,1.0,m)*r)*keep; if(m<0.8) hgt=min(hgt,0.15);
+	tip=1.0-UV.y; float a=r*6.283; mat2 R=mat2(vec2(cos(a),sin(a)),vec2(-sin(a),cos(a)));
+	vec3 v=vec3(VERTEX.x,tip*hgt,VERTEX.z); v.xz=R*v.xz*(0.8+r*0.7);
+	float gust=sin(TIME*1.7+g.x*0.22+g.y*0.17)*0.6+sin(TIME*3.3+g.x*0.9)*0.25+0.35;
+	vec2 bend=vec2(0.8,0.45)*gust*wind*0.16;
+	float gy=textureLod(hmap,uv,0.0).r;
+	for(int i=0;i<8;i++){ vec2 q=g-pushers[i].xz; float l=length(q); if(l<0.85 && abs(gy-pushers[i].y)<1.2){ float k=1.0-l/0.85; bend+=q/max(l,0.05)*k*0.34; v.y*=1.0-0.65*k; } }
+	v.xz+=bend*tip*tip*(hgt*4.0);
+	VERTEX=(inverse(MODEL_MATRIX)*vec4(v.x+g.x,v.y+gy-0.01,v.z+g.y,1.0)).xyz;
+	NORMAL=normalize(vec3(bend.x*0.4,1.0,bend.y*0.4));
+	float dry=h2(floor(g*0.11)+3.0); col=mix(mix(vec3(0.045,0.115,0.018),vec3(0.10,0.18,0.032),r),vec3(0.20,0.19,0.07),smoothstep(0.55,1.0,dry)*0.45);
+}
+void fragment(){ if(keep<0.01) discard; ALBEDO=col*(0.45+0.95*tip); ROUGHNESS=0.9; BACKLIGHT=col*0.6*tip; NORMAL=normalize((VIEW_MATRIX*vec4(0.0,1.0,0.0,0.0)).xyz); }

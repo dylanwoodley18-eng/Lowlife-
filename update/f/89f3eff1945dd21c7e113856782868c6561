@@ -1,0 +1,12 @@
+shader_type spatial;
+render_mode cull_disabled, depth_draw_opaque, diffuse_burley;
+uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic;
+uniform vec3 tint : source_color = vec3(0.2,0.12,0.07);
+void fragment(){
+	vec4 t = texture(tex, UV);
+	float l = dot(t.rgb, vec3(0.35,0.45,0.2));
+	ALBEDO = tint * clamp(l*2.6+0.12, 0.0, 1.9);
+	ALPHA = t.a; ALPHA_SCISSOR_THRESHOLD = 0.35; ALPHA_ANTIALIASING_EDGE = 0.25; ALPHA_TEXTURE_COORDINATE = UV*vec2(textureSize(tex,0));
+	ROUGHNESS = 0.55; SPECULAR = 0.35;
+	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
+}

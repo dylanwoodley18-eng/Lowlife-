@@ -1,0 +1,40 @@
+shader_type sky;
+render_mode use_half_res_pass;
+uniform vec3 sun_dir = vec3(0,1,0);
+uniform float cover = 0.45;
+uniform float rain = 0.0;
+uniform float t = 0.0;
+uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
+float fbm(vec2 p){ float a=0.0; a+=textureLod(noise,p,0.0).r*0.52; a+=textureLod(noise,p*2.13+0.31,0.0).r*0.26; a+=textureLod(noise,p*4.7+0.77,0.0).r*0.14; a+=textureLod(noise,p*11.0+0.11,0.0).r*0.08; return a; }
+vec3 base(vec3 d){
+	float h=max(d.y,0.0), day=smoothstep(-0.12,0.25,sun_dir.y), dusk=smoothstep(-0.22,0.02,sun_dir.y)*(1.0-smoothstep(0.06,0.42,sun_dir.y));
+	vec3 zen=mix(vec3(0.004,0.007,0.018),vec3(0.075,0.21,0.52),day), hor=mix(vec3(0.014,0.02,0.038),vec3(0.50,0.66,0.84),day);
+	float s=max(dot(d,sun_dir),0.0);
+	vec3 c=mix(hor,zen,pow(h,0.48));
+	c=mix(c,mix(vec3(0.95,0.36,0.11),vec3(0.36,0.20,0.36),smoothstep(0.0,0.45,h)),dusk*(0.25+0.6*pow(s,2.0))*(1.0-h*0.6));
+	c+=vec3(1.0,0.72,0.42)*(pow(s,8.0)*0.10+pow(s,90.0)*0.35)*max(day,dusk);
+	return mix(c,mix(vec3(0.02),vec3(0.42,0.46,0.5),day),rain*0.85);
+}
+vec4 clouds(vec3 d){
+	if(d.y<0.015) return vec4(0.0);
+	vec2 p=d.xz/(d.y+0.12)*0.085+vec2(t*0.0011,t*0.0004);
+	float n=fbm(p), cv=mix(1.0-cover*0.98,0.30,rain); float a=smoothstep(cv-0.24,cv+0.10,n*1.05);
+	float n2=fbm(p+sun_dir.xz*0.022/(abs(sun_dir.y)+0.35)); float lit=clamp(0.62+(n-n2)*4.2,0.12,1.25);
+	float day=smoothstep(-0.12,0.22,sun_dir.y), dusk=smoothstep(-0.22,0.02,sun_dir.y)*(1.0-smoothstep(0.06,0.38,sun_dir.y));
+	vec3 lc=mix(vec3(0.03,0.035,0.05),vec3(1.0,0.99,0.96),day); lc=mix(lc,vec3(1.0,0.52,0.30),dusk*0.75);
+	vec3 sh=mix(vec3(0.012,0.014,0.022),vec3(0.44,0.50,0.60),day); sh=mix(sh,vec3(0.30,0.20,0.28),dusk*0.7);
+	vec3 c=mix(sh,lc,clamp(lit*(1.15-a*0.45),0.0,1.0)); c+=lc*pow(max(dot(d,sun_dir),0.0),12.0)*(1.0-a)*0.5; c*=mix(1.0,0.5,rain);
+	float ci=smoothstep(0.48,0.85,fbm(p*vec2(0.35,1.1)*0.7+3.3))*0.28*(1.0-a);
+	return vec4(mix(c,lc,ci),max(a*0.97,ci)*smoothstep(0.015,0.14,d.y));
+}
+void sky(){
+	if(AT_HALF_RES_PASS){ vec4 c=clouds(EYEDIR); COLOR=c.rgb; ALPHA=c.a; }
+	else {
+		vec3 c=base(EYEDIR); float nt=1.0-smoothstep(-0.2,0.0,sun_dir.y);
+		if(nt>0.0 && EYEDIR.y>0.0){ vec3 g=floor(EYEDIR*190.0); float r=fract(sin(dot(g,vec3(12.98,78.23,37.7)))*43758.5); vec3 f=fract(EYEDIR*190.0)-0.5; c+=vec3(0.9,0.95,1.0)*smoothstep(0.32,0.0,length(f))*step(0.9965,r)*nt*1.2*(1.0-rain); 
+			vec3 md=normalize(vec3(-0.35,0.62,-0.7)); float m=dot(EYEDIR,md); c+=vec3(0.9,0.93,1.0)*(smoothstep(0.99955,0.9997,m)*1.6+pow(max(m,0.0),350.0)*0.12)*nt; }
+		c+=vec3(1.0,0.86,0.66)*smoothstep(0.99965,0.99985,dot(EYEDIR,sun_dir))*22.0*smoothstep(-0.05,0.02,sun_dir.y)*(1.0-rain);
+		vec4 cl = AT_CUBEMAP_PASS||AT_QUARTER_RES_PASS ? clouds(EYEDIR) : HALF_RES_COLOR;
+		COLOR=mix(c,cl.rgb,cl.a);
+	}
+}

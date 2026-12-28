@@ -1,0 +1,26 @@
+shader_type spatial;
+render_mode unshaded, depth_test_disabled, depth_draw_never, cull_disabled, fog_disabled, shadows_disabled;
+// Fills in only what is seen through water: every pixel knows how far its line of sight runs below the swell.
+uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
+uniform float clk = 0.0; uniform float lvl = -0.55; uniform float amp = 0.22;
+uniform vec3 deep : source_color = vec3(0.004,0.09,0.20);
+uniform vec3 lit : source_color = vec3(0.03,0.42,0.58);
+global uniform float night;
+vec3 wv(vec2 p,vec2 d,float l,float a,float s){ float k=6.2831/l; float f=k*(dot(d,p)-s*clk); return vec3(d.x*a*cos(f)*0.8,a*sin(f),d.y*a*cos(f)*0.8); }
+vec3 sw(vec2 p){ return wv(p,vec2(0.287348,-0.957826),23.0,amp,3.4)+wv(p,vec2(-0.6,-0.8),13.0,amp*0.5,2.7)+wv(p,vec2(0.948683,-0.316228),7.3,amp*0.26,2.1); }
+float surf(vec2 p){ vec3 o=sw(p); return lvl+sw(p-o.xz).y; }
+float caus(vec2 p){ float c=0.0; for(int i=0;i<3;i++){ float t=clk*(0.55+float(i)*0.13); p=mat2(vec2(0.8,0.6),vec2(-0.6,0.8))*p*1.25; vec2 q=p+vec2(sin(p.y*1.7+t),cos(p.x*1.5-t*1.2)); c+=1.0-abs(sin(q.x*1.3)*cos(q.y*1.3))*1.0; } return pow(clamp(c/3.0,0.0,1.0),9.0); }
+void vertex(){ POSITION=vec4(VERTEX.xy,1.0,1.0); }
+void fragment(){
+	float z=texture(depth_tex,SCREEN_UV).r; vec4 v=INV_PROJECTION_MATRIX*vec4(SCREEN_UV*2.0-1.0,z,1.0); v.xyz/=v.w; vec4 u=INV_PROJECTION_MATRIX*vec4(SCREEN_UV*2.0-1.0,0.5,1.0); vec3 rv=normalize(u.xyz/u.w);
+	float d=z<=0.000001?900.0:length(v.xyz); vec3 rd=normalize((INV_VIEW_MATRIX*vec4(rv,0.0)).xyz); vec3 c=CAMERA_POSITION_WORLD; vec3 n=c+rd*0.09;
+	float s=surf(n.xz); if(n.y>s) discard;
+	float up=rd.y>0.001?(surf(c.xz)-c.y)/rd.y:1000.0; up=max(up,0.05); float run=min(d,up); vec3 hit=c+rd*run;
+	float depth=clamp((lvl-c.y)/9.0,0.0,1.0); float a=1.0-exp(-run*0.105); vec3 col=mix(lit,deep,clamp(depth*0.55+0.42-rd.y*0.62,0.0,1.0));
+	float ray=0.0; for(int i=1;i<6;i++){ vec3 p=c+rd*float(i)*1.6; if(float(i)*1.6<run) ray+=caus(p.xz*0.22+p.y*vec2(0.10,0.05))*exp(-float(i)*0.25); } // shafts of light
+	col+=lit*ray*0.55*(1.0-depth*0.6);
+	float win=d>up?exp(-up*0.10)*smoothstep(0.35,0.8,rd.y):0.0; col+=vec3(0.45,0.75,0.8)*win*0.5;       // the bright window overhead
+	if(d<up) col+=vec3(0.6,0.95,1.0)*caus(hit.xz*0.75)*exp(-run*0.22)*0.55*smoothstep(-9.0,-1.0,hit.y);
+	float edge=1.0-smoothstep(0.0,0.006,s-n.y); col=mix(col,vec3(0.75,0.9,0.92),edge*0.7);
+	ALBEDO=col*mix(1.0,0.13,night); ALPHA=clamp(max(a,0.34)+ray*0.1+edge*0.5,0.0,0.985);
+}
