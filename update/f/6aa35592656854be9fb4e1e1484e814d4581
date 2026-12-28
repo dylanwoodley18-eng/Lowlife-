@@ -1,0 +1,47 @@
+shader_type spatial;
+render_mode cull_disabled, diffuse_burley;
+uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D nrm : hint_normal, filter_linear_mipmap_anisotropic;
+uniform sampler2D mask : hint_default_black, filter_linear_mipmap;
+uniform vec3 tint : source_color = vec3(1.0);
+uniform vec3 trousers : source_color = vec3(1.0);
+uniform float rough = 0.88;
+uniform float metal = 0.0;
+uniform int kit = 0; uniform vec3 sock : source_color = vec3(1.0); uniform vec3 skin : source_color = vec3(0.8,0.6,0.5); uniform sampler2D hgt : hint_default_white, filter_linear;
+uniform int jk = 0;      // which fancy cloth covers the top half
+uniform vec3 c1 : source_color = vec3(0.1);
+uniform vec3 c2 : source_color = vec3(0.9);
+float h1(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y); }
+void vertex(){
+	if(kit>0){ float h = textureLod(hgt,UV,0.0).r*2.0; float a = kit==1?0.50:0.46; float b = kit==1?0.455:0.17; // legs, not trouser legs
+		if(h<a) VERTEX -= NORMAL*(h<b?0.010:0.019)*smoothstep(0.10,0.20,h); else if(h<a+0.14) VERTEX += NORMAL*0.012*(1.0-(h-a)/0.14); }
+}
+void fragment(){
+	vec4 t = texture(tex, UV); if(t.a < 0.4) discard;
+	float mk = texture(mask,UV).r;
+	vec3 col = t.rgb * mix(trousers, tint, mk); vec3 nm = texture(nrm,UV).rgb; float ro = rough; float me = metal; float sp = 0.3; vec3 em = vec3(0.0);
+	if(jk>0 && mk>0.4){
+		float lum = clamp(dot(t.rgb,vec3(0.33))*1.5,0.35,1.25); vec2 u = UV; vec3 c = c1;
+		if(jk==1){ ro = 0.30; sp = 0.6; c = mix(c1,c2,step(0.80,fract(u.x*26.0))*step(0.5,fract(u.x*4.3))); }                                  // satin bomber, side stripes
+		else if(jk==2){ float n = ns(u*420.0)*0.6+ns(u*160.0)*0.4; ro = 0.30+0.18*n; sp = 0.65; nm.xy += (vec2(ns(u*400.0+0.4),ns(u*400.0+7.7))-0.5)*0.22; c = c1*(0.8+0.4*n); }  // leather
+		else if(jk==3){ vec2 q = u*vec2(190.0,190.0); q.x += 0.5*mod(floor(q.y),2.0); vec2 i = floor(q); vec2 f = fract(q)-0.5; float d = length(f); c = mix(c1,c2,h1(i)); me = 0.92*step(d,0.47); ro = 0.16; nm.xy = vec2(0.5)+(vec2(h1(i+3.1),h1(i+9.7))-0.5)*0.75; c *= step(d,0.47)*0.85+0.15; lum = 1.0; }  // sequins
+		else if(jk==4){ c = mix(c1,c2,smoothstep(0.90,0.96,fract(u.x*64.0))*0.8); ro = 0.7; }                                                   // pinstripe
+		else if(jk==5){ float n = ns(u*17.0)+0.5*ns(u*39.0); c = n<0.55?c1:(n<0.80?mix(c1,c2,0.5):(n<1.02?c2:c1*0.35)); }                       // camo
+		else if(jk==6){ vec2 q = u*34.0; float n = sin(q.x+sin(q.y*1.7)*1.6)*sin(q.y+cos(q.x*1.3)*1.6); float k = smoothstep(0.18,0.30,abs(n)); c = mix(c2,c1,k); me = 0.75*(1.0-k); ro = mix(0.28,0.62,k); }  // brocade
+		else if(jk==7){ float w = u.y*46.0; nm.y = 0.5+0.42*cos(w*6.2831); ro = 0.36; sp = 0.55; lum = 0.75+0.35*abs(sin(w*3.14159)); c = c1; }  // puffer
+		else if(jk==8){ vec2 q = u*26.0; vec2 i = floor(q); vec2 f = fract(q)-0.5-(vec2(h1(i),h1(i+4.0))-0.5)*0.4; float a = atan(f.y,f.x)+h1(i)*6.0; float r = 0.20+0.12*cos(a*5.0); float d = length(f); c = mix(c1,mix(c2,vec3(1.0,0.85,0.3),step(h1(i+2.0),0.4)),step(d,r)); c = mix(c,vec3(1.0,0.75,0.1),step(d,0.07)); }  // hawaiian
+		else if(jk==9){ vec2 q = u*40.0+vec2(ns(u*30.0),ns(u*30.0+5.0))*1.2; vec2 i = floor(q); float d = length(fract(q)-0.5); c = mix(c1,c1*0.72,step(d,0.24)); c = mix(c,c2,step(0.24,d)*step(d,0.40)*step(0.25,ns(q*2.7))); ro = 0.95; }  // leopard
+		else if(jk==10){ float f = dot(NORMAL,VIEW); c = 0.5+0.5*cos(6.2831*(vec3(0.0,0.33,0.67)+f*1.4+u.y*3.0)); me = 0.8; ro = 0.2; lum = 1.0; }          // hologram
+		else if(jk==11){ c = mix(c1,c2,step(0.62,fract(u.y*9.0))*step(fract(u.y*9.0),0.86)); em = c2*0.10*step(0.62,fract(u.y*9.0))*step(fract(u.y*9.0),0.86); }  // hi-vis
+		else if(jk==12){ c = c1; lum = clamp(0.62+dot(t.rgb,vec3(0.33))*0.62,0.55,1.12); }
+		col = c*lum;
+	} else if(jk==12){ col = c2*clamp(0.62+dot(t.rgb,vec3(0.33))*0.7,0.5,1.2); }
+	if(kit>0){ // football and basketball strips: bare knees, long socks or short ones
+		float h = texture(hgt,UV).r*2.0; if(mk<=0.4 || h<0.95){ float a = kit==1?0.50:0.46; float b = kit==1?0.455:0.17; float s2 = kit==1?0.40:0.15;
+			if(h<a){ float l = clamp(0.80+dot(t.rgb,vec3(0.33))*0.35,0.7,1.1); col = h<b?(h>s2 && kit==1?c2:sock)*l:skin*l; ro = h<b?0.9:0.55; if(h>=b){ nm = vec3(0.5,0.5,1.0); } } } }
+	ALBEDO = col; EMISSION = em;
+	NORMAL_MAP = nm; NORMAL_MAP_DEPTH = 0.8;
+	ROUGHNESS = ro; SPECULAR = sp; METALLIC = me;
+	if(!FRONT_FACING) ALBEDO *= 0.35;
+}

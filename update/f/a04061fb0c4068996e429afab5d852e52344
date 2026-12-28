@@ -1,0 +1,25 @@
+shader_type spatial;
+render_mode cull_back;
+// one shape, thousands of people. COLOR.r is which part (0 shirt, .25 skin, .5 hair, .75 trousers, 1 scarf), UV.x how much it lifts when they stand, UV2 = (arm side, shoulder height)
+uniform vec3 home1 : source_color; uniform vec3 home2 : source_color; uniform vec3 away1 : source_color; uniform vec3 away2 : source_color;
+uniform float up_home = 0.0; uniform float up_away = 0.0; uniform float hum = 0.3; uniform float T = 0.0; uniform float wave = -9.0;
+varying flat vec3 col; varying flat float rough_;
+float h1(float p){ return fract(sin(p*127.1)*43758.5453); }
+void vertex(){
+	vec4 c = INSTANCE_CUSTOM; float s = c.y; float mine = c.x<0.25?up_home:(c.x>0.75?up_away:max(up_home,up_away)*0.45);
+	float w = exp(-pow((c.w-wave)*5.0,2.0));                       // a wave going round
+	float e = clamp(mine*1.35-s*0.55+w*1.5,0.0,1.0); float st = smoothstep(0.25,0.75,e); float beat = T*(2.2+s*1.6)+s*40.0;
+	vec3 v = VERTEX; float ph = T*0.8+s*50.0;
+	if(abs(UV2.x)>0.01){ // arms
+		vec3 sh = vec3(0.205*sign(UV2.x),UV2.y,0.0); float up = st*(0.75+0.25*sin(beat*2.0+UV2.x))*2.5+hum*0.10*max(0.0,sin(ph*3.0)); float a = -up*(h1(s*9.0)<0.82?1.0:0.25);
+		vec3 d = v-sh; v = sh+vec3(d.x,d.y*cos(a)-d.z*sin(a),d.y*sin(a)+d.z*cos(a)); NORMAL = vec3(NORMAL.x,NORMAL.y*cos(a)-NORMAL.z*sin(a),NORMAL.y*sin(a)+NORMAL.z*cos(a)); }
+	v.y += UV.x*(st*(0.36+0.07*abs(sin(beat)))+0.006*sin(ph*2.0)); v.z += UV.x*(st*0.27+0.012*sin(ph)); v.x += UV.x*0.03*sin(ph*0.7+s*9.0)*(0.4+st);
+	VERTEX = v;
+	float k = COLOR.r; vec3 a1 = c.x>0.75?away1:home1; vec3 a2 = c.x>0.75?away2:home2; float r = h1(s*3.3);
+	vec3 any = 0.5+0.42*cos(6.2831*(vec3(0.0,0.33,0.67)+h1(s*5.1))); any = mix(vec3(dot(any,vec3(0.33))),any,0.45)*(0.25+0.85*h1(s*7.7));
+	vec3 shirt = c.x>0.25&&c.x<0.75?any:(r<0.62?a1:(r<0.80?a2:any));
+	vec3 sk = c.z<0.45?vec3(0.80,0.58,0.46):(c.z<0.72?vec3(0.55,0.36,0.25):(c.z<0.88?vec3(0.30,0.18,0.12):vec3(0.72,0.50,0.36)));
+	float hr = h1(s*11.0); vec3 hair = hr<0.5?vec3(0.03,0.022,0.018):(hr<0.75?vec3(0.12,0.06,0.03):(hr<0.88?vec3(0.42,0.27,0.12):(hr<0.95?a1:vec3(0.5))));
+	col = k<0.12?shirt:(k<0.37?sk:(k<0.62?hair:(k<0.87?mix(vec3(0.03,0.04,0.07),vec3(0.16,0.15,0.13),h1(s*13.0)):(r<0.5?a2:shirt)))); rough_ = k>0.12&&k<0.37?0.55:0.9;
+}
+void fragment(){ ALBEDO = col; ROUGHNESS = rough_; SPECULAR = 0.25; }

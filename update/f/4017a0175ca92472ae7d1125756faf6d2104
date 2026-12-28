@@ -1,0 +1,20 @@
+shader_type spatial;
+// mown stripes and every line on it, worked out from where you are standing
+uniform sampler2D grass : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec2 half_ = vec2(30.0,47.0); uniform vec2 box_ = vec2(18.0,15.0); uniform vec2 six = vec2(8.5,5.0); uniform float pen = 10.5; uniform float circ = 8.2;
+varying vec3 p;
+float ln(float d, float w, float fw){ return 1.0-smoothstep(w-fw*0.5,w+fw*0.5,abs(d)); }
+float seg(float v, float a, float fw){ return 1.0-smoothstep(a-fw*0.5,a+fw*0.5,abs(v)); }
+void vertex(){ p = VERTEX; }
+float n1(vec2 q){ return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453); }
+float ns(vec2 q){ vec2 i=floor(q),f=fract(q); f=f*f*(3.0-2.0*f); return mix(mix(n1(i),n1(i+vec2(1,0)),f.x),mix(n1(i+vec2(0,1)),n1(i+vec2(1,1)),f.x),f.y); }
+void fragment(){
+	vec2 q = p.xz; float fw = max(length(fwidth(q)),0.01); float w = 0.06; float in_ = seg(q.x,half_.x+w,fw)*seg(q.y,half_.y+w,fw);
+	float s = sin(q.y*3.14159/5.5); float stripe = smoothstep(-0.06,0.06,s); vec3 g = texture(grass,q*0.45).rgb; float l = dot(g,vec3(0.33));
+	vec3 c = mix(vec3(0.050,0.165,0.040),vec3(0.082,0.225,0.052),mix(0.5,stripe,in_))*(0.55+l*1.9)*(0.9+0.2*ns(q*0.35)); float wear = smoothstep(0.55,1.0,ns(q*0.9)+0.5*exp(-pow((abs(q.y)-half_.y+3.0)*0.4,2.0)-pow(q.x*0.22,2.0))); c = mix(c,vec3(0.17,0.15,0.07)*(0.6+l),wear*0.35*in_);
+	float m = 0.0; float ay = half_.y-abs(q.y); vec2 a = abs(q);
+	m = max(m,ln(a.x-half_.x,w,fw)*seg(q.y,half_.y+w,fw)); m = max(m,ln(a.y-half_.y,w,fw)*seg(q.x,half_.x+w,fw)); m = max(m,ln(q.y,w,fw)*in_); m = max(m,ln(length(q)-circ,w,fw)); m = max(m,seg(length(q),0.16,fw));
+	m = max(m,ln(ay-box_.y,w,fw)*seg(q.x,box_.x+w,fw)); m = max(m,ln(a.x-box_.x,w,fw)*step(ay,box_.y)*in_); m = max(m,ln(ay-six.y,w,fw)*seg(q.x,six.x+w,fw)); m = max(m,ln(a.x-six.x,w,fw)*step(ay,six.y)*in_);
+	vec2 e = vec2(q.x,ay-pen); m = max(m,seg(length(e),0.14,fw)); m = max(m,ln(length(e)-circ,w,fw)*step(box_.y,ay)); m = max(m,ln(length(vec2(half_.x-a.x,ay))-0.9,w,fw)*in_);
+	ALBEDO = mix(c,vec3(0.80,0.82,0.78),m*0.9); ROUGHNESS = 0.92; SPECULAR = 0.15;
+}

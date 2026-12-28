@@ -1,0 +1,8 @@
+shader_type spatial;
+render_mode cull_disabled;
+varying flat vec3 tint;
+void vertex(){ vec4 c = INSTANCE_CUSTOM; float f = c.x; // UV2.x: how far out along the wing
+	if(abs(UV2.x)>0.001){ float s = sign(UV2.x); float a = f>0.01?sin(TIME*22.0*(0.45+c.z)+c.y*40.0)*0.95*f+0.15:0.0; float r = abs(UV2.x); VERTEX.x = s*(0.03+(r*cos(a))*(f>0.01?1.0:0.12)); VERTEX.y += r*sin(a)*(f>0.01?1.0:0.0); if(f<=0.01){ VERTEX.y -= r*0.12; } }
+	else if(UV2.y>0.5){ VERTEX.z += 0.02*sin(TIME*9.0+c.y*50.0); }
+	tint = COLOR.rgb*(0.75+0.5*fract(c.y*7.3)); }
+void fragment(){ ALBEDO = tint; ROUGHNESS = 0.8; }

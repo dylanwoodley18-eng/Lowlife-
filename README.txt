@@ -39,8 +39,24 @@ CONTROLS
   N phone    M map    B emotes    T chat    H horn    L headlights
   R or wheel while driving  radio                 Hold H for as long as you like
   E or Space in the water  climb out             E on a chair to sit, move to stand
-  F1 debug menu (host only, unless the host shares it)
+  F1 mod menu (host only, unless the host shares it). Arrows or mouse; F2 lets you
+     keep playing with it open
   C first or third person    F12 screenshot (saved to Pictures)    Esc menu
+
+NEW IN 1.3
+  Maddox Park stadium and a basketball arena. Buy a ticket, find your seat, bet on
+  a team, and grab food at half-time. The teams really play the match.
+  A two-storey penthouse with a spa you can get into. Every tower floor works:
+  bars, buffet, pool, gym, and real bowling against a mate or a local.
+  Hopper's Burgers, with a playground inside and cars in the drive-through.
+  Better houses, bigger sheds, a drive-through garage and a workshop for cars.
+  Cars use fuel. Fill up at the pump, then pay inside.
+  Real songs on the radio, real cartoons on the telly. Taps, fridges and TVs work.
+  Pull drivers out of their cars and they run or fight. Traffic goes around parked
+  cars. Stars belong to whoever earned them, and go when you die.
+  New rain, scopes, boats, trailers, winching, headlights and dashboards.
+  A basketball you can bounce and shoot, a 3-on-3 to watch, kids at the skatepark.
+  A new mod menu on F1 with over 300 things in it.
 
 NEW IN 1.2
   The Golden Pelican is a tower. Drive in under the canopy and pay the valet, or
@@ -54,6 +70,8 @@ NEW IN 1.2
 
 SLOW PC?
   Esc > Settings > Graphics quality. Low is much lighter on the graphics card.
+  "Fast drawing" in the same place can lift the frame rate a lot on busy streets. It
+  is experimental, so it's off to begin with, and turns itself off after a crash.
 
 SAVES
   Three slots, saved in  %APPDATA%\LOWLIFE
@@ -63,4 +81,7 @@ CREDITS
   People: MakeHuman and MPFB community assets (CC0).
   Animation: Universal Animation Library by Quaternius (CC0).
   Textures, sky and props: Poly Haven (CC0).
+  Music: Loyalty Freak Music (CC0).
+  Cartoons: The Cuckoo Murder Case and Puddle Pranks (1930), Flip the Frog by
+  Ub Iwerks. Public domain, from the Internet Archive.
   Everything in Port Maddox is made up, including what people sell there.
