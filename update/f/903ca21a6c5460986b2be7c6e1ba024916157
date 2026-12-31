@@ -383,6 +383,14 @@ list=[{
 "language": &"GDScript",
 "path": "res://scripts/human_mod.gd"
 }, {
+"base": &"Node",
+"class": &"Instance",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://scripts/instance.gd"
+}, {
 "base": &"RefCounted",
 "class": &"Interiors",
 "icon": "",

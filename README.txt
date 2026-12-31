@@ -43,6 +43,17 @@ CONTROLS
      keep playing with it open
   C first or third person    F12 screenshot (saved to Pictures)    Esc menu
 
+NEW IN 1.3.2
+  - Smoother casino. The game no longer draws the town behind the casino walls.
+  - The stadium and the Tin Shed work like their own place: while everyone is in
+    the stands the town stops, and starts again when you walk back down. It keeps
+    going if a mate is still out there or anybody is wanted.
+  - Nobody sits on thin air in the casino any more.
+  - Everyone checked over: people standing in trees, planters, tables and office
+    chairs have been moved, staff are behind their own counters, and road workers
+    have a shovel.
+  - The hotel front desk is by the lift now, not on the singer's stage.
+
 NEW IN 1.3.1
   Much smoother. The game only works on what you can see, and the long freezes
   while driving are gone.
