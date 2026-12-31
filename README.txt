@@ -43,6 +43,17 @@ CONTROLS
      keep playing with it open
   C first or third person    F12 screenshot (saved to Pictures)    Esc menu
 
+NEW IN 1.3.1
+  Much smoother. The game only works on what you can see, and the long freezes
+  while driving are gone.
+  Maddox Park has a proper ticket office and stadium front, floodlights over the
+  pitch and lights in the stands. The stairs have walls, so nobody falls through.
+  "Down to the lobby" gets you out of the stands at both grounds.
+  The people sitting around you are the ones who stand up and cheer.
+  The first job's fridge works. The coats are out of the doorway at Ray's.
+  The penthouse cinema has a light switch. The lighthouse beam turns.
+  Hats fit heads, and plenty of smaller things.
+
 NEW IN 1.3
   Maddox Park stadium and a basketball arena. Buy a ticket, find your seat, bet on
   a team, and grab food at half-time. The teams really play the match.
