@@ -1,0 +1,27 @@
+shader_type spatial; render_mode cull_disabled,depth_draw_opaque;
+#include "res://shaders/street.gdshaderinc"
+global uniform float rain;
+uniform vec4 tint:source_color=vec4(0.05,0.07,0.08,0.45);
+instance uniform vec4 wa = vec4(0.0); instance uniform vec4 wb = vec4(0.0); instance uniform vec3 wd = vec3(1.0,0.0,0.0); instance uniform float wph = -1.0;
+varying vec3 mp; varying vec3 mn;
+void vertex(){ mp = VERTEX; mn = NORMAL; }
+// how long since a blade last went over this spot, as a share of one sweep there and back
+float since(vec4 w){
+	vec3 q = mp-w.xyz; vec2 d = vec2(q.x,length(q.yz)*sign(q.y+0.001)); float l = length(d); if(w.w<0.01||l>w.w||l<w.w*0.16) return 9.0;
+	float a = (atan(d.y,d.x)-0.10)/1.42; if(a<0.0||a>1.0) return 9.0; float up = acos(1.0-2.0*a)/6.2832; return min(fract(wph-up),fract(wph-1.0+up));
+}
+vec3 drops(vec2 p, float n, float k){ // xy push, z cover
+	vec2 c = floor(p*n); float r = h1(c.x*7.3+c.y*131.7); vec2 o = vec2(h1(r*91.0),h1(r*53.0))*0.5+0.25; vec2 d = fract(p*n)-o; float R = (0.14+0.24*h1(r*17.0))*step(r,k); float e = length(d*vec2(1.0,0.85)); return R>0.0 ? vec3(d/max(R,0.01),1.0-smoothstep(R*0.8,R,e))*(1.0-smoothstep(R*0.8,R,e)) : vec3(0.0);
+}
+void fragment(){
+	float nv = clamp(dot(NORMAL,VIEW),0.0,1.0); vec3 r = (INV_VIEW_MATRIX*vec4(reflect(-VIEW,NORMAL),0.0)).xyz; float f = 0.05+0.95*pow(1.0-nv,5.0); if(!FRONT_FACING) f *= 0.25; if(tint.a<0.06) f *= 0.12;
+	float a = tint.a+(1.0-tint.a)*f; vec3 e = street(r,0.02)*f*0.9; float w = 0.0; vec3 g = vec3(0.0);
+	float ds = length(VERTEX);
+	if(rain>0.05 && ds<14.0){
+		float k = clamp(rain*0.75,0.0,0.55); if(mn.y*mn.z<-0.05 && mp.z<0.3 && wph>=0.0){ float s = min(since(wa),since(wb)); k *= s>1.5 ? 1.0 : 0.7*smoothstep(0.10,1.0,s); }
+		vec2 p = abs(mn.x)>0.6 ? vec2(mp.z,mp.y) : vec2(mp.x,0.55*mp.y-0.83*mp.z*sign(mn.y*mn.z)); vec3 a1 = drops(p,30.0,k*0.75); vec3 a2 = drops(p+3.7,72.0,k); vec3 q = a1.z>0.0 ? a1 : a2; w = q.z*(1.0-smoothstep(8.0,14.0,ds));
+		// a bead shows the world upside down: bright at the bottom, dark along the top, one glint
+		float rim = smoothstep(1.0,0.55,length(q.xy)*0.9); g = (0.25+0.75*rim)*mix(vec3(0.05,0.06,0.07),mix(vec3(0.62,0.68,0.74),vec3(0.10,0.12,0.16),night),clamp(0.5-q.y*0.55,0.0,1.0))+vec3(0.9)*(1.0-0.75*night)*smoothstep(0.35,0.0,length(q.xy-vec2(-0.35,0.40)));
+	}
+	a = mix(a,0.58,w); e = mix(e,g*0.58,w); ALBEDO = tint.rgb*tint.a/max(a,0.01)*(1.0-w); EMISSION = e/max(a,0.01); ALPHA = a; ROUGHNESS = 0.05; SPECULAR = 0.5;
+}

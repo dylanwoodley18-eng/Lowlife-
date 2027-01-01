@@ -1,0 +1,15 @@
+shader_type spatial;
+render_mode cull_disabled, depth_draw_opaque, diffuse_burley;
+uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic;
+uniform vec3 tint : source_color = vec3(1.0);
+global uniform float wind;
+void vertex(){
+	vec3 w=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; float f=COLOR.g;
+	vec3 s=vec3(sin(TIME*1.1+w.x*0.2+w.z*0.1),0.3*sin(TIME*2.3+w.x),cos(TIME*0.9+w.z*0.2))*0.12*wind*VERTEX.y*0.12;
+	s+=vec3(sin(TIME*4.1+w.x*2.0+w.y),sin(TIME*3.7+w.z*2.0),cos(TIME*4.6+w.y*2.0))*0.035*wind*f;
+	VERTEX+=(inverse(MODEL_MATRIX)*vec4(s,0.0)).xyz;
+}
+void fragment(){
+	vec4 t=texture(tex,UV); t.rgb=mix(vec3(dot(t.rgb,vec3(0.25,0.65,0.10))),t.rgb,0.74); ALBEDO=t.rgb*tint*(0.55+0.6*COLOR.r); ALPHA=t.a; ALPHA_SCISSOR_THRESHOLD=0.4; ALPHA_ANTIALIASING_EDGE=0.3; ALPHA_TEXTURE_COORDINATE=UV*vec2(textureSize(tex,0));
+	ROUGHNESS=0.7; SPECULAR=0.25; BACKLIGHT=t.rgb*tint*0.45; if(!FRONT_FACING) NORMAL=-NORMAL;
+}

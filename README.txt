@@ -26,7 +26,7 @@ PLAY WITH MATES (up to 4 players)
 
   Money, properties and story are shared. Each player keeps their own skills and
   pockets. The host's PC holds the save.
-  There is no built-in voice chat. Use Discord. T opens text chat.
+  Voice chat is in Settings. It starts switched off. T opens text chat.
 
 CONTROLS
   WASD move or drive     Shift sprint            Ctrl crouch
@@ -36,12 +36,36 @@ CONTROLS
   Left mouse  punch, use, cast, kickflip         Right mouse  aim, shove-it
   R offer, reload, repair                        X empty hands
   1 to 6 or wheel  quick items                   Tab pockets
-  N phone    M map    B emotes    T chat    H horn    L headlights
+  N phone    M map    B emotes    T chat    V talk    H horn    L headlights
   R or wheel while driving  radio                 Hold H for as long as you like
   E or Space in the water  climb out             E on a chair to sit, move to stand
   F1 mod menu (host only, unless the host shares it). Arrows or mouse; F2 lets you
      keep playing with it open
   C first or third person    F12 screenshot (saved to Pictures)    Esc menu
+
+NEW IN 1.6
+  Cars: every car rebuilt. Real cabins, lights that light things, and each one
+  drives like what it is. Brakes, gears, weight and grip are all different.
+  Boots: walk up and press E to open, E again to see what's inside. Things sit in
+  there for real and slide about when you drive like that.
+  Rain runs down the glass and the wipers come on by themselves.
+  The Expressway: eight lanes across the top of town, ramps at both ends, two
+  tunnels that don't go anywhere yet, and speed cameras made of cardboard.
+  Money fronts: buy businesses, wash cash through them, and keep the auditor happy.
+  There's a print shop too, and it's all part of the story.
+  Car washes that work, at both servos.
+  Ruby Chen Real Estate: a proper office with photos of everything you can buy.
+  Voice chat: talk to mates who are near you. It's OFF until you turn it on in
+  Settings, Voice chat. Hold V to talk, or use an open microphone. Headphones help.
+  Telly: news, sport, weather, shopping and a late show, with people in them.
+  The car yard: a whole new showroom inside.
+  Traffic lights, stop and give way signs, billboards and busier streets.
+  Real dogs, on leads that go round their necks.
+  New lighting: wet streets that reflect, mist at night, mirror floors, better neon.
+  More bass at The Undertow.
+  Fixed: a crash while loading that hit about one start in fifty.
+  Fixed: getting out of a wide car could fire it across town. Skaters' and scooter
+  riders' legs. Basketball defence. People standing inside tables. The casino car.
 
 NEW IN 1.5
   Heists: a new Jobs app on your phone. A bank, a casino count room and a cargo

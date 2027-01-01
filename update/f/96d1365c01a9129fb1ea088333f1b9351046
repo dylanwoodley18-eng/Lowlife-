@@ -1,0 +1,14 @@
+shader_type spatial; render_mode cull_disabled;
+// Car paint: a coloured base with flake in it, and a clear coat that mirrors the street.
+#include "res://shaders/street.gdshaderinc"
+uniform vec3 col:source_color=vec3(0.5); uniform float metal=0.35; uniform float rough=0.38; uniform float coat=1.0; uniform float flake=0.35; uniform float pearl=0.0; uniform float mirror=0.0;
+varying vec3 p;
+void vertex(){ p = VERTEX; }
+void fragment(){
+	float nv = clamp(dot(NORMAL,VIEW),0.0,1.0); vec3 r = (INV_VIEW_MATRIX*vec4(reflect(-VIEW,NORMAL),0.0)).xyz; float f = 0.075+0.925*pow(1.0-nv,5.0); float d = length(VERTEX);
+	vec3 c = col*mix(0.72,1.06,nv); c = mix(c,c.brg*0.7+col*0.5,pearl*pow(1.0-nv,2.0));
+	float s = h3(floor(p*700.0))*smoothstep(7.0,2.0,d)*flake; c *= 1.0+(s-0.2*flake)*0.5*nv;
+	vec3 e = street(r,0.02+0.10*(1.0-coat)+min(d*0.0012,0.08));
+	ALBEDO = mix(c,col*0.10,mirror); METALLIC = metal; ROUGHNESS = rough; SPECULAR = 0.4; CLEARCOAT = coat; CLEARCOAT_ROUGHNESS = 0.05;
+	EMISSION = e*mix(vec3(f*coat*0.85),col*(0.55+0.45*f),mirror);
+}

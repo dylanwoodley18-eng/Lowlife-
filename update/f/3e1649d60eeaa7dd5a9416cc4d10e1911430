@@ -1,0 +1,16 @@
+shader_type spatial;
+render_mode depth_prepass_alpha, diffuse_burley;
+// one shader for the skin (lay 0) and every layer of fur above it. UV = rest x and forward, UV2 = rest height and layer, COLOR = second colour, length, dark bits
+uniform vec3 c1 : source_color; uniform vec3 c2 : source_color; uniform float len = 0.012; uniform float shells = 0.0;
+varying vec3 r; varying float l;
+float h(vec3 q){ q = fract(q*vec3(0.1031,0.1030,0.0973)); q += dot(q,q.yxz+33.33); return fract((q.x+q.y)*q.z); }
+float n3(vec3 x){ vec3 i = floor(x); vec3 f = fract(x); f = f*f*(3.0-2.0*f); return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z); }
+void vertex(){ r = vec3(UV.x,UV2.x,UV.y); l = UV2.y*shells; float f = COLOR.g*2.0*len; VERTEX += NORMAL*f*l*0.8+vec3(0.0,-0.55,-0.8)*f*l*l; }
+void fragment(){
+	float pat = smoothstep(0.38,0.62,COLOR.r+(n3(r*55.0)-0.5)*0.35); vec3 c = mix(c1,c2,pat); float n = n3(r*vec3(190.0,150.0,110.0));
+	c *= 0.72+0.42*n3(r*22.0)+0.16*n; c = mix(c,vec3(0.018,0.014,0.012),COLOR.b);
+	if(shells>0.5){
+		vec3 q = r*vec3(400.0,330.0,330.0); q.z += l*1.5; float s = n3(q); float cut = 0.24+0.50*l; if(s<cut || COLOR.g<0.03) discard; c *= 0.55+0.62*l;
+	} else c *= 0.72;
+	ALBEDO = c; ROUGHNESS = 0.78; SPECULAR = 0.22; BACKLIGHT = c*0.12*l; AO = 0.6+0.4*l;
+}

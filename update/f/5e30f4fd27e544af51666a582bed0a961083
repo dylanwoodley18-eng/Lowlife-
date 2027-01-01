@@ -1,0 +1,7 @@
+shader_type spatial;
+uniform sampler2D sand:source_color,repeat_enable,filter_linear_mipmap_anisotropic; uniform sampler2D grass:source_color,repeat_enable,filter_linear_mipmap_anisotropic; uniform float bare=0.0;
+varying vec3 w; varying vec3 n;
+void vertex(){ w=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; n=NORMAL; }
+uniform float cut=-6.95;
+void fragment(){ if(w.y<cut) discard; vec3 s=texture(sand,w.xz*0.294).rgb*vec3(0.62,0.56,0.47); vec3 g=texture(grass,w.xz*0.24).rgb*mix(vec3(0.75,0.95,0.6),vec3(1.0),texture(grass,w.xz*0.013).g); g=mix(vec3(dot(g,vec3(0.25,0.65,0.10))),g,0.62)*vec3(0.80,0.78,0.69); float lay=0.5+0.30*sin(w.y*0.62+sin(w.x*0.11)*1.9+sin(w.z*0.09)*2.3)*(texture(grass,w.xy*0.02).g+0.4)+0.5*(texture(sand,vec2(w.x+w.z,w.y*2.0)*0.05).r-0.5); vec3 r=mix(vec3(0.20,0.17,0.14),vec3(0.42,0.36,0.29),lay)*(0.6+0.8*texture(sand,vec2(w.x+w.z,w.y)*0.15).g);
+ float k=normalize(n).y; vec3 c=mix(s,g,smoothstep(0.9,1.9,w.y+texture(grass,w.xz*0.05).r*0.9)*(1.0-bare)); c=mix(r,c,smoothstep(0.68,0.84,k)); c*=mix(0.5,1.0,smoothstep(-0.25,0.35,w.y)); ALBEDO=c; ROUGHNESS=0.95; }

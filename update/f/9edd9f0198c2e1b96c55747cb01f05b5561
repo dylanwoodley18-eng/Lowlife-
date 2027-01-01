@@ -1,0 +1,9 @@
+shader_type spatial;
+render_mode cull_disabled;
+// every road sign, off one sheet. The back of each is bare aluminium; the front throws light back at you
+uniform sampler2D sheet : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform float night = 0.0;
+void fragment(){
+	vec4 c = texture(sheet,UV); ALPHA = c.a; ALPHA_SCISSOR_THRESHOLD = 0.5; ALPHA_ANTIALIASING_EDGE = 0.3;
+	if(FRONT_FACING){ ALBEDO = c.rgb; ROUGHNESS = 0.4; EMISSION = c.rgb*mix(0.03,0.16,night); } else { ALBEDO = vec3(0.50,0.52,0.53); METALLIC = 0.6; ROUGHNESS = 0.45; }
+}
