@@ -43,6 +43,32 @@ CONTROLS
      keep playing with it open
   C first or third person    F12 screenshot (saved to Pictures)    Esc menu
 
+NEW IN 1.5
+  Heists: a new Jobs app on your phone. A bank, a casino count room and a cargo
+  ship. Look the place over, buy gear, pick roles, fill bags, lose the police.
+  Short of mates? Hire help for a cut.
+  Turf war: take corners from Vale's crew, put dealers on them, keep them stocked.
+  They hit back at your dealers, your house and your car.
+  Chapter two: starts after you find Ray. It ends with a fight and a choice that
+  sticks.
+  Regulars: customers have favourites, remember bad bags, ask for tabs and can
+  dob you in.
+  Phone map: a proper town map with Map, Satellite and Turf views.
+
+NEW IN 1.4
+  - Fishing, redone. Watch for jumping fish and circling gulls, pick your bait
+    (RMB), strike when it bites, then keep the line in the green and lean away
+    from the run. 38 things to catch, seven of them legends, most of them rumours.
+    Fish from the pier, a stopped boat, or somebody else's pool. There's a log on
+    your phone, and Bazza runs a Big Fish Off you can enter with mates.
+  - Stunt ramps. Four of them, with a record for each. Land it or it doesn't count.
+  - Time trials. Five runs round town, bronze to gold. Drive into the gold ring and
+    press G. Your best run comes back as a ghost to chase.
+  - The Drink, a driving range on the dock. Floating greens, five balls for $20.
+  - All the records are in the new Thrills app, and they're shared with your mates.
+  - Loading screens keep moving instead of freezing.
+  - Faster in the busy streets: the game skips cars and people behind buildings.
+
 NEW IN 1.3.2
   - Smoother casino. The game no longer draws the town behind the casino walls.
   - The stadium and the Tin Shed work like their own place: while everyone is in
