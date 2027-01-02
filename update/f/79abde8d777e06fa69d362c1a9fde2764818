@@ -1,0 +1,56 @@
+shader_type spatial;
+render_mode cull_disabled, depth_draw_opaque, diffuse_burley;
+// One mesh is a whole life. Every leaf, twig and bud knows where it joins and when it starts, so the plant grows by turning one number.
+// CUSTOM1: where the branch leaves the stem, and when. CUSTOM0: where this piece joins its branch, and when. UV2: when it dies, how long it takes to open.
+// COLOR: r shade, g how far out along the leaf, b what (0 leaf, .25 bud, .5 hair, .75 stem, 1 label), a frost
+uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D nor : hint_normal, filter_linear_mipmap_anisotropic;
+uniform float tall = 0.7;
+uniform vec3 leaf : source_color = vec3(0.3,0.5,0.2);
+uniform vec3 edge : source_color = vec3(0.3,0.5,0.2);
+uniform vec3 bud : source_color = vec3(0.5,0.6,0.35);
+uniform vec3 hair : source_color = vec3(0.8,0.4,0.15);
+uniform vec3 stem : source_color = vec3(0.45,0.55,0.28);
+uniform float frost = 0.5;
+instance uniform vec4 st : instance_index(0) = vec4(1.0,0.0,0.0,0.0); // how grown, how thirsty, fed, its own beat
+varying vec4 vk; // yellowing, youth, kind, height
+varying vec3 lp;
+float sat(float x){ return clamp(x,0.0,1.0); }
+void vertex(){
+	float g=st.x; float kind=COLOR.b; vk=vec4(0.0,0.0,kind,VERTEX.y); lp=VERTEX;
+	if(kind<0.9){
+		vec3 B=CUSTOM1.xyz; vec3 A=CUSTOM0.xyz; vec3 o=VERTEX-B-A; float age=g-CUSTOM0.w;
+		float Hh=(0.05+(1.6*tall-0.05)*pow(sat(g/0.78),1.4))*mix(0.30,1.0,sat(g/0.05)); float sy=1.0/pow(1.0+pow(B.y/Hh,4.0),0.25);
+		float x=sat(age/UV2.y); float ls=x*(2.0-x); float bx=sat((g-CUSTOM1.w)/0.42); float bs=bx*bx*(3.0-2.0*bx);
+		float soft=kind<0.1&&COLOR.a<0.5?1.0:0.0; if(kind>0.6) ls=x<=0.0?0.0:0.10+0.90*x;
+		float die=UV2.x; float yel=smoothstep(die-0.17,die+0.15,g); ls*=1.0-smoothstep(die+0.12,die+0.24,g); float fed=st.z; if(soft>0.5) ls*=1.0+0.07*fed;
+		// turn about the joint, in the upright plane through it: young leaves reach up, thirsty ones hang
+		float th=soft*(-0.85*(1.0-x)*(1.0-0.5*COLOR.g)+st.y*(0.55+0.95*COLOR.g)+yel*0.35);
+		float ol=length(o); vec2 h=o.xz; float hl=length(h);
+		if(th!=0.0&&ol>0.0001&&hl>0.0001){ vec2 dh=h/hl; float a=max(atan(o.y,hl)-th,-1.42); th=atan(o.y,hl)-a; o=vec3(dh.x*cos(a),sin(a),dh.y*cos(a))*ol; float c=cos(th); float s=sin(th); vec2 nn=vec2(dot(NORMAL.xz,dh),NORMAL.y); vec2 nr=vec2(c*nn.x+s*nn.y,c*nn.y-s*nn.x); NORMAL.xz+=dh*(nr.x-nn.x); NORMAL.y=nr.y; vec2 tn=vec2(dot(TANGENT.xz,dh),TANGENT.y); vec2 tr=vec2(c*tn.x+s*tn.y,c*tn.y-s*tn.x); TANGENT.xz+=dh*(tr.x-tn.x); TANGENT.y=tr.y; }
+		// ripe buds weigh the branches down
+		float al=length(A); float ah=length(A.xz);
+		if(ah>0.001){ vec2 da=A.xz/ah; float a=atan(A.y,ah)-(0.17*smoothstep(0.72,1.0,g)+0.30*st.y)*sat(al/0.24); A=vec3(da.x*cos(a),sin(a),da.y*cos(a))*al; }
+		vec3 P=B*sy+A*bs+o*ls;
+		float ph=st.w; float flut=COLOR.g*soft*ls;
+		P.xz+=vec2(sin(TIME*1.25+ph),cos(TIME*0.97+ph*1.7))*(0.010*P.y*P.y+0.012*al*bs*al); P+=vec3(sin(TIME*2.7+ph+A.x*31.0+B.y*40.0),1.3*sin(TIME*2.1+ph+A.z*27.0+B.y*23.0),cos(TIME*2.4+A.y*35.0+ph))*0.0030*flut;
+		VERTEX=P; vk.x=yel; vk.y=1.0-sat(age/0.30);
+	}
+}
+void fragment(){
+	vec4 t=texture(tex,UV); float kind=vk.z; vec3 c; float a=t.a; float ro=0.62; float sp=0.35; vec3 bl=vec3(0.0); float g=st.x; float sh=COLOR.r;
+	NORMAL_MAP=texture(nor,UV).rgb; NORMAL_MAP_DEPTH=0.9;
+	if(kind>0.9){ c=t.rgb; ro=0.5; a=1.0; }
+	else {
+		vec3 lf=mix(leaf,edge,sat(COLOR.g*0.75-0.10+0.25*(sh-0.7))); lf=mix(lf,lf*vec3(1.25,1.22,0.80)+vec3(0.02,0.03,0.0),vk.y*0.6); lf*=mix(vec3(1.0),vec3(0.72,0.90,0.66),st.z); lf=mix(lf,vec3(dot(lf,vec3(0.3,0.6,0.1)))*vec3(1.10,1.0,0.62),st.y*0.45);
+		float yy=sat(vk.x*(0.55+0.9*COLOR.g+0.5*(t.r-0.6))); lf=mix(lf,vec3(0.56,0.43,0.07),yy*0.9); lf=mix(lf,vec3(0.20,0.10,0.035),smoothstep(0.85,1.15,vk.x*(COLOR.g*0.9+0.35)));
+		if(kind<0.1){ c=lf*t.rgb*1.35; bl=c*vec3(0.75,0.95,0.35)*0.55; ro=0.52; }
+		else if(kind<0.3){ float hm=smoothstep(0.20,0.50,t.r-t.b); float tn=sat(smoothstep(0.60,0.95,g)*(0.42+0.55*sh)); c=mix(mix(leaf*1.35,bud,tn)*t.rgb*1.30,mix(vec3(0.88,0.82,0.70),hair,smoothstep(0.74,0.98,g))*t.r,hm); bl=c*0.30; ro=0.58; }
+		else if(kind<0.6){ c=mix(vec3(0.92,0.86,0.74),hair,smoothstep(0.74,0.98,g+(sh-0.7)*0.25))*t.rgb*0.92; bl=c*0.25; ro=0.6; }
+		else { c=mix(stem,mix(stem,vec3(0.30,0.21,0.12),0.55),smoothstep(0.12,0.0,vk.w)*smoothstep(0.4,0.9,g))*t.rgb*1.15; a=1.0; }
+		float fr=COLOR.a*frost*smoothstep(0.62,0.95,g); float gl=fract(sin(dot(floor(UV*900.0),vec2(12.99,78.23)))*43758.5); c=mix(c,mix(c,vec3(dot(c,vec3(0.33))),0.35)+vec3(0.13,0.135,0.125),fr*(0.10+0.55*t.b*t.b)); ro=mix(ro,0.28+0.3*gl,fr*0.8); sp=mix(sp,0.7,fr);
+		c*=mix(0.42,1.0,sh);
+	}
+	ALBEDO=c; ROUGHNESS=ro; SPECULAR=sp; BACKLIGHT=bl;
+	ALPHA=a; ALPHA_SCISSOR_THRESHOLD=0.42; ALPHA_ANTIALIASING_EDGE=0.30; ALPHA_TEXTURE_COORDINATE=UV*vec2(textureSize(tex,0));
+}

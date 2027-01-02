@@ -1,0 +1,21 @@
+shader_type spatial;
+render_mode cull_disabled, specular_schlick_ggx;
+// The slab from teeth_*.obj turned into teeth: a gap every so often round the arch, gums past the roots, and dark further back
+uniform float side = 1.0;   // 1 top row, -1 bottom row
+varying vec3 o;
+void vertex(){ o = VERTEX; }
+void fragment(){
+	float back = max(0.0,-o.z-0.0087);
+	float h = side>0.0 ? o.y+0.0008-back*0.235 : -0.0012-o.y+back*0.235;          // up from the biting edge
+	float s = abs(o.x)+max(0.0,-o.z-0.014)*0.85; float w = side>0.0 ? 0.0074 : 0.0056;
+	float c = side>0.0 ? s/w : s/w; float f = abs(fract(c)-0.5)*2.0;                  // 1 at a gap, 0 in the middle of a tooth
+	float aa = clamp(fwidth(c)*2.0,0.02,0.9); float gap = smoothstep(0.90-aa*0.6,1.0,f)*(1.0-smoothstep(0.35,0.9,aa));
+	float len = (side>0.0 ? 0.0098 : 0.0078)-f*f*0.0016; float ga = clamp(fwidth(h),0.0002,0.003); float gum = smoothstep(len-ga,len+ga,h);
+	float arch = 0.0305*(1.0-exp(-max(0.0,-o.z-0.0086)/0.0065)); gum = max(gum,smoothstep(0.008,0.0095,arch-abs(o.x)));   // inside the arch it's all gum and tongue
+	float chip = step(h,0.0007*f*f*f);                                            // rounded corners
+	vec3 t = mix(vec3(0.60,0.54,0.43),vec3(0.50,0.40,0.27),smoothstep(0.3,1.0,h/len));
+	t *= 1.0-0.55*gap; t = mix(t,vec3(0.05,0.01,0.01),chip);
+	float deep = mix(1.0,0.10,smoothstep(0.004,0.026,back)); float lip = mix(0.95,0.45,smoothstep(0.2,1.1,h/len));
+	ALBEDO = mix(t,vec3(0.30,0.09,0.08),gum)*deep*lip;
+	ROUGHNESS = mix(0.34,0.5,gum); SPECULAR = 0.35*deep*lip; AO = deep*lip; AO_LIGHT_AFFECT = 0.6;
+}

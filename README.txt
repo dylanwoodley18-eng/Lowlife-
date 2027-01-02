@@ -43,6 +43,28 @@ CONTROLS
      keep playing with it open
   C first or third person    F12 screenshot (saved to Pictures)    Esc menu
 
+NEW IN 1.7
+  The start: a new opening. A taxi off the expressway, a text from Mick, and some
+  bad news on a footpath. Start a new game to see it. Mates who join for a new
+  game ride in the same cab. Hold the key shown to skip it.
+  Voices: everybody talks out loud and their lips move with the words, on telly
+  too. There's a Voices slider in Settings.
+  Home time: everyone has a home. From 8pm people and cars head back, the signs
+  say so, and from 9pm the police pick up anyone still out. Back out at 7:30am.
+  Buses: new ones, with drivers, seats, stops and doors. Three routes round town.
+  Traffic and people: cars queue properly, people walk round what's in the way,
+  and standing on a car no longer shoves it about.
+  Back shed: two machines and what goes in them, from the Green Thumb.
+  Tech store: build a desk setup, up to three screens, and use the computer.
+  Order from it and a USP van brings the box to your door. R at the desk changes it.
+  Phone: a sports bet app, and old customers text you with offers and a deadline.
+  Stadiums: the game starts when you've bought a ticket and sat down.
+  Grow baskets and plants look like the real thing, all the way through.
+  New menus, new talk screens, and a bigger mod menu. Vapes at the servos.
+
+VOICES
+  Made with Kokoro-82M (Apache 2.0) and kokoro-onnx (MIT).
+
 NEW IN 1.6
   Cars: every car rebuilt. Real cabins, lights that light things, and each one
   drives like what it is. Brakes, gears, weight and grip are all different.

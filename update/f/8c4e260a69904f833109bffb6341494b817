@@ -1,0 +1,13 @@
+shader_type spatial;
+render_mode cull_disabled, diffuse_burley;
+// Beards: every hair goes wherever the skin it's planted in goes
+uniform sampler2D shapes : filter_linear, repeat_disable;
+uniform vec3 tint : source_color = vec3(0.55,0.52,0.50);
+instance uniform vec4 mouth = vec4(0.0);
+vec3 mv(vec2 q, float k){ return (textureLod(shapes,vec2((clamp(q.x,0.001,0.999)+k)/3.0,q.y),0.0).rgb-0.50196)*0.072; }
+void vertex(){
+	vec2 q = vec2((UV.x-0.3125)/0.6875,(UV.y-0.03125)/0.96875);
+	if(mouth.w>0.0 && q.x>0.0 && q.y>0.0) VERTEX += mv(q,0.0)*mouth.x+mv(q,1.0)*mouth.y+mv(q,2.0)*mouth.z;
+	COLOR.rgb = mix(pow((COLOR.rgb+0.055)/1.055,vec3(2.4)),COLOR.rgb/12.92,lessThan(COLOR.rgb,vec3(0.04045)));
+}
+void fragment(){ ALBEDO = COLOR.rgb*tint; ROUGHNESS = 0.95; SPECULAR = 0.05; NORMAL = FRONT_FACING ? NORMAL : -NORMAL; }

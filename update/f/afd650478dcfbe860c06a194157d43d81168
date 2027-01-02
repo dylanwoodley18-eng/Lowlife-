@@ -1,0 +1,21 @@
+shader_type spatial;
+render_mode sss_mode_skin, diffuse_burley;
+// The ordinary skin, for somebody who's talking: mouth.png says how far each bit of the face moves when the mouth opens, widens and rounds
+uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D shapes : filter_linear, repeat_disable;
+instance uniform vec4 mouth = vec4(0.0);           // open, wide, round
+instance uniform vec4 head = vec4(0.0,0.0,0.0,1.0); // which way the head is turned
+varying float gone;
+vec3 mv(vec2 q, float k){ return (textureLod(shapes,vec2((clamp(q.x,0.001,0.999)+k)/3.0,q.y),0.0).rgb-0.50196)*0.072; }
+void vertex(){
+	vec2 q = vec2((UV.x-0.3125)/0.6875,(UV.y-0.03125)/0.96875);
+	vec3 d = vec3(0.0);
+	if(q.x>0.0 && q.y>0.0) d = mv(q,0.0)*mouth.x+mv(q,1.0)*mouth.y+mv(q,2.0)*mouth.z;
+	VERTEX += d+2.0*cross(head.xyz,cross(head.xyz,d)+head.w*d);
+	gone = step(0.887,UV.y)*step(abs(UV.x-0.841),0.085)*mouth.w;
+}
+void fragment(){
+	vec3 c = texture(tex,UV).rgb;
+	ALBEDO = mix(c,c*vec3(0.20,0.07,0.07),gone);
+	ROUGHNESS = mix(0.56,0.35,gone); SPECULAR = mix(0.38,0.25,gone); SSS_STRENGTH = 0.18*(1.0-gone); RIM = 0.12*(1.0-gone); RIM_TINT = 0.6;
+}
